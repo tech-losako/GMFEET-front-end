@@ -36,11 +36,7 @@
         .login-bg {
             background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f172a 100%);
         }
-
-        /* Floating particles */
         .particle {
-            position: absolute;
-            border-radius: 50%;
             background: rgba(220, 38, 38, 0.15);
             animation: float 6s ease-in-out infinite;
         }
@@ -80,7 +76,7 @@
 </head>
 <body class="login-bg min-h-screen flex items-center justify-center relative overflow-hidden">
 
-    <!-- Decorative particles -->
+    <!-- Decorative Elements -->
     <div class="particle" style="width: 120px; height: 120px; top: 10%; left: 15%;"></div>
     <div class="particle" style="width: 80px; height: 80px; top: 60%; left: 75%;"></div>
     <div class="particle" style="width: 150px; height: 150px; top: 80%; left: 20%;"></div>
@@ -166,7 +162,7 @@
     </div>
 
     <script>
-        // Check if already logged in
+        // Already logged in?
         if (localStorage.getItem('gmfleet_admin_logged') === 'true') {
             window.location.href = 'admin.html';
         }
@@ -191,7 +187,7 @@
             const card = document.getElementById('loginCard');
             const btn = document.getElementById('loginBtn');
 
-            // Loading state
+            // Loading UI state
             btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Connexion en cours...';
             btn.disabled = true;
 

@@ -20,43 +20,35 @@ function openModal(carKey) {
     const data = carsData[carKey];
     if(!data) return;
 
-    // Set the data
     document.getElementById('modalCarTitle').textContent = data.name;
     document.getElementById('modalCarImg').src = data.img;
     document.getElementById('selectedVehicle').value = data.name;
     document.getElementById('modalValPrix').textContent = data.prix;
     document.getElementById('modalValAcompte').textContent = data.acompte;
     
-    // Hide general select if it was open
     const generalSelectContainer = document.getElementById('generalVehicleSelectContainer');
     if(generalSelectContainer) generalSelectContainer.classList.add('hidden');
     const featuresContainer = document.getElementById('modalCarFeatures');
     if(featuresContainer) featuresContainer.classList.remove('hidden');
     
-    // Reset form states and visibility
     appForm.reset();
     appForm.classList.remove('hidden');
     successMessage.classList.add('hidden');
 
-    // Make modal info full width initially, hide form
     modalInfoPart.className = "w-full bg-gray-50 p-8 flex flex-col items-center justify-center border-r border-gray-100 transition-all duration-300";
     modalFormPart.classList.add('hidden');
     modalFormPart.classList.remove('w-full', 'md:w-7/12');
     showFormBtn.classList.remove('hidden');
     
-    // Show modal container
     modal.classList.remove('hidden');
     
-    // Trigger animations (slight delay to allow display:block to apply)
     setTimeout(() => {
         modalBackdrop.classList.remove('opacity-0');
         modalBackdrop.classList.add('opacity-100');
-        
         modalPanel.classList.remove('opacity-0', 'translate-y-4', 'sm:translate-y-0', 'sm:scale-95');
         modalPanel.classList.add('opacity-100', 'translate-y-0', 'sm:scale-100');
     }, 10);
     
-    // Prevent background scrolling
     document.body.style.overflow = 'hidden';
 }
 
@@ -117,13 +109,11 @@ function handleGeneralVehicleSelect(val) {
 }
 
 function showForm() {
-    // Adjust layout for side-by-side or stacked
     modalInfoPart.className = "w-full md:w-5/12 bg-gray-50 p-4 md:p-8 flex flex-col items-center justify-center border-b md:border-b-0 md:border-r border-gray-100 transition-all duration-300";
     modalFormPart.classList.remove('hidden');
     modalFormPart.classList.add('w-full', 'md:w-7/12');
     showFormBtn.classList.add('hidden');
 
-    // On mobile, scroll to form
     if(window.innerWidth < 768) {
         setTimeout(() => {
             modalFormPart.scrollIntoView({ behavior: 'smooth' });
@@ -132,17 +122,14 @@ function showForm() {
 }
 
 function closeModal() {
-    // Animate out
     modalBackdrop.classList.remove('opacity-100');
     modalBackdrop.classList.add('opacity-0');
-    
     modalPanel.classList.remove('opacity-100', 'translate-y-0', 'sm:scale-100');
     modalPanel.classList.add('opacity-0', 'translate-y-4', 'sm:translate-y-0', 'sm:scale-95');
     
-    // Hide modal container after animation
     setTimeout(() => {
         modal.classList.add('hidden');
-        document.body.style.overflow = 'auto'; // Restore scroll
+        document.body.style.overflow = 'auto';
     }, 300);
 }
 
@@ -152,7 +139,6 @@ function submitForm(e) {
     const carName = document.getElementById('selectedVehicle').value;
     document.getElementById('successCarName').textContent = carName;
     
-    // Hide form, show success
     appForm.classList.add('hidden');
     successMessage.classList.remove('hidden');
     

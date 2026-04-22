@@ -5,29 +5,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>GMFLEET - Nos Véhicules</title>
-    <!-- Tailwind CSS via CDN -->
+
+    <!-- Libraries -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet">
-    <!-- FontAwesome for icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-
-        /* Hide scrollbar for clean modal */
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            /* IE and Edge */
-            scrollbar-width: none;
-            /* Firefox */
-        }
+        body { font-family: 'Inter', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
 
     <script>
@@ -35,10 +22,9 @@
             theme: {
                 extend: {
                     colors: {
-                        // Couleurs de George Michael Logistics
-                        gmfRed: '#dc2626', // Rouge vif (Tailwind red-600)
-                        gmfBlue: '#1e3a8a', // Bleu sombre / corporate (Tailwind blue-900)
-                        gmfAccentBlue: '#2563eb', // Bleu accent (blue-600)
+                        gmfRed: '#dc2626',
+                        gmfBlue: '#1e3a8a',
+                        gmfAccentBlue: '#2563eb',
                         darkBg: '#0f172a',
                     }
                 }

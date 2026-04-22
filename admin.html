@@ -1,29 +1,20 @@
 <!DOCTYPE html>
-<html lang="fr"> <!-- On définit la langue de la page en français -->
+<html lang="fr">
 
 <head>
-    <meta charset="UTF-8"> <!-- Encodage des caractères standard pour le Web -->
+    <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Assure que le site s'adapte bien aux écrans de mobiles -->
-    <title>Admin Dashboard - GMFLEET</title> <!-- Titre affiché dans l'onglet du navigateur -->
+    <title>Admin Dashboard - GMFLEET</title>
     <meta name="description" content="Panneau d'administration GMFLEET - Gestion de la flotte et des candidatures">
-    <!-- Résumé pour le référencement (SEO) -->
 
-    <!-- Importation de TailwindCSS pour le style rapide et moderne -->
+    <!-- Libraries -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Importation de la police Inter de Google Fonts (très lisible et professionnelle) -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
         rel="stylesheet">
-    <!-- Bibliothèque d'icônes FontAwesome pour agrémenter l'interface visuellement -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Bibliothèque SheetJS pour permettre l'exportation des données vers Excel -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
-    <!-- 
-        CONFIGURATION TAILWIND CSS
-        Ce bloc définit les couleurs personnalisées et les paramètres de thème 
-        (mode sombre via la classe 'dark') pour cohérence avec le reste du projet.
-    -->
+    <!-- Tailwind Config -->
     <script>
         tailwind.config = {
             darkMode: 'class',
@@ -51,8 +42,13 @@
     </script>
 
     <style>
-        .section-panel { display: none; }
-        .section-panel.active { display: block; }
+        .section-panel {
+            display: none;
+        }
+
+        .section-panel.active {
+            display: block;
+        }
 
         body {
             font-family: 'Inter', sans-serif;
@@ -110,15 +106,11 @@
     </style>
 </head>
 
-<!-- Le corps de la page avec un layout en colonne pour la structure globale -->
+
 
 <body class="bg-gray-50 text-gray-800 flex h-screen overflow-hidden theme-transition" id="appBody">
 
-    <!-- 
-        BARRE LATÉRALE (SIDEBAR)
-        Navigation principale de l'administration avec identité visuelle GM FLEET.
-        Gère l'affichage adaptatif (responsive) et l'état actif des menus.
-    -->
+    <!-- Sidebar -->
     <aside id="sidebar"
         class="w-64 bg-gradient-to-b from-blue-900 via-blue-800 to-blue-700 flex flex-col shrink-0 shadow-xl transition-transform duration-300 -translate-x-full md:translate-x-0 fixed md:relative h-full z-50">
 
@@ -204,11 +196,7 @@
     <!-- ===== CONTENU PRINCIPAL (ZOnE DE DROITE) ===== -->
     <main class="flex-1 flex flex-col h-full overflow-hidden">
 
-        <!-- 
-        BARRE D'EN-TÊTE (HEADER)
-        Contient les informations contextuelles de la page et les contrôles globaux 
-        (Thème, Notifications, Profil).
-    -->
+        <!-- Header -->
         <header
             class="h-16 bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 flex items-center justify-between px-6 shrink-0 z-10 transition-colors duration-300 shadow-sm">
 
@@ -255,16 +243,10 @@
         <!-- Zone de contenu défilante (Le coeur de l'admin) -->
         <div class="flex-1 overflow-y-auto theme-transition" style="background-color:var(--bg-main)">
 
-            <!-- 
-            ZONE DE CONTENU PRÉNCIPALE
-            Conteneur défilant pour les différentes sections de l'administration.
-        -->
+            <!-- Sections Table -->
             <div class="flex-1 overflow-y-auto bg-gray-50 dark:bg-slate-900 transition-colors duration-300">
 
-                <!-- 
-                SECTION : TABLEAU DE BORD (DASHBOARD)
-                Vue d'ensemble de l'activité avec KPIs animés et graphiques de performance.
-            -->
+                <!-- Dashboard Section -->
                 <section id="section-dashboard" class="section-panel active p-6 max-w-[1600px] mx-auto space-y-6">
 
                     <!-- Grille des Indicateurs Clés (KPIs) -->
@@ -400,10 +382,7 @@
                     </div>
                 </section>
 
-                <!-- 
-                SECTION : GESTION DES CANDIDATURES
-                Interface de filtrage et d'action sur l'ensemble des dossiers chauffeurs.
-            -->
+                <!-- Candidatures Section -->
                 <section id="section-candidatures" class="section-panel p-6 max-w-[1600px] mx-auto space-y-6">
 
                     <!-- Barre d'outils : Recherche et Filtres -->
@@ -471,12 +450,7 @@
                     </div>
                 </section>
 
-                <!-- ==================== SECTION : GESTION DE LA FLOTTE ==================== -->
-                <!-- 
-                SECTION : GESTION DE LA FLOTTE
-                Suivi de l'état des véhicules (Disponibles, Loués, Maintenance).
-                Permet l'ajout et la modification des caractéristiques techniques.
-            -->
+                <!-- Flotte Section -->
                 <section id="section-flotte" class="section-panel p-6 max-w-[1600px] mx-auto space-y-6">
 
                     <!-- En-tête de Section -->
@@ -525,11 +499,7 @@
                     </div>
                 </section>
 
-                <!-- ==================== SECTION : RAPPORTS ET ANALYSES ==================== -->
-                <!-- 
-                SECTION : RAPPORTS ET ANALYSES
-                Outils de génération de rapports et d'export de données pour la direction.
-            -->
+                <!-- Rapports Section -->
                 <section id="section-rapports" class="section-panel p-6 max-w-[1600px] mx-auto space-y-6">
 
                     <!-- Contrôles d'Export -->
@@ -617,12 +587,7 @@
                 </section>
 
 
-                <!-- ==================== SECTION : PARAMÈTRES DU COMPTE ==================== -->
-                <!-- 
-                SECTION : PARAMÈTRES DU COMPTE
-                Configuration des informations personnelles de l'administrateur
-                et gestion de la sécurité (mots de passe).
-            -->
+                <!-- Paramètres Section -->
                 <section id="section-parametres" class="section-panel p-6 max-w-2xl mx-auto space-y-6">
                     <div>
                         <h2 class="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wider">Paramètres
@@ -710,11 +675,7 @@
             </div><!-- Fin de la zone défilante -->
     </main>
 
-    <!-- ==================== FENÊTRE MODALE : DÉTAIL D'UNE CANDIDATURE ==================== -->
-    <!-- 
-        FENÊTRE MODALE : DÉTAIL D'UNE CANDIDATURE
-        Affiche l'intégralité des documents et informations fournis par le chauffeur.
-    -->
+    <!-- Detail Modal -->
     <div id="detailModal"
         class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[1000] flex items-center justify-center p-4">
         <div
@@ -738,10 +699,7 @@
         </div>
     </div>
 
-    <!-- 
-        FENÊTRE MODALE : AJOUTER UNE CANDIDATURE
-        Formulaire de saisie rapide pour enregistrer un nouveau chauffeur manuellement.
-    -->
+    <!-- Add Candidate Modal -->
     <div id="addModal"
         class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[1000] flex items-center justify-center p-4">
         <div
@@ -794,10 +752,7 @@
         </div>
     </div>
 
-    <!-- 
-        FENÊTRE MODALE : AJOUTER UN VÉHICULE
-        Permet d'étendre la flotte disponible en enregistrant un nouveau matricule.
-    -->
+    <!-- Add Vehicle Modal -->
     <div id="addVehicleModal"
         class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[1000] flex items-center justify-center p-4">
         <div
@@ -855,10 +810,7 @@
     </div>
 
 
-    <!-- 
-        COMPOSANT TOAST (NOTIFICATIONS)
-        Affiche des messages de confirmation ou d'erreur de manière non-intrusive.
-    -->
+    <!-- Toast Notification -->
     <div id="toast"
         class="fixed bottom-8 right-8 z-[2000] hidden flex items-center p-5 rounded-2xl bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 shadow-2xl min-w-[300px] animate-fade-in">
         <div id="toastIcon" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"></div>
@@ -867,22 +819,11 @@
 
     <script>
             /**
-             * ============================================================================
-             * GMFLEET - SYSTÈME DE GESTION ADMINISTRATIVE (BACK-OFFICE)
-             * ============================================================================
-             * Ce script pilote l'intégralité des fonctionnalités du tableau de bord.
-             * Architecture : Single Page Application (SPA) basée sur le localStorage.
-             * 
-             * @auteurs Équipe IT LOSAKO
-             * @version 2.1.0 (Migration Tailwind CSS)
-             * ============================================================================
+             * GMFLEET - ADMIN SYSTEM
+             * Single Page Application (SPA) based on localStorage.
              */
 
-            /**
-             * PROTECTION DE L'ACCÈS (AUTH GUARD)
-             * Vérifie immédiatement si une session administrateur est active.
-             * Redirige vers la page de connexion en cas d'absence de jeton.
-             */
+            // AUTH GUARD: Redirect if not logged in
             (function () {
                 if (localStorage.getItem('gmfleet_admin_logged') !== 'true') {
                     window.location.href = 'login.html';
@@ -894,10 +835,7 @@
         let vehicles = [];     // Inventaire de la flotte automobile
         let payments = [];     // Historique des transactions (si implémenté)
 
-        /**
-         * DONNÉES DE DÉMONSTRATION (MOCK DATA)
-         * Utilisées uniquement lors du premier chargement ou si le stockage est vide.
-         */
+        // MOCK DATA for initial load
         const MOCK_APPS = [
             { id: 1, name: 'Jean Kabasele', vehicle: 'Toyota IST', phone: '+243990123456', date: '14/04/2026', status: 'En attente', note: 'Chauffeur expérimenté, 5 ans d\'expérience.' },
             { id: 2, name: 'Marie Mutombo', vehicle: 'Suzuki Swift', phone: '+243810987654', date: '13/04/2026', status: 'Validé', note: 'Profil vérifié, documents complets.' },
@@ -920,10 +858,7 @@
             { label: 'S4', val: 9 }, { label: 'S5', val: 6 }, { label: 'S6', val: 12 }
         ];
 
-        /**
-         * INITIALISATION DES DONNÉES
-         * Charge les données depuis le localStorage ou les constantes MOCK.
-         */
+        // Load data from localStorage or mocks
         function loadData() {
             applications = JSON.parse(localStorage.getItem('gmfleet_apps') || 'null') || MOCK_APPS;
             vehicles = JSON.parse(localStorage.getItem('gmfleet_vehicles') || 'null') || MOCK_VEHICLES;
@@ -938,20 +873,14 @@
             refreshUI();
         }
 
-        /**
-         * PERSISTANCE DES DONNÉES
-         * Sauvegarde l'état actuel des variables dans le stockage local du navigateur.
-         */
+        // Save current state to localStorage
         function saveAll() {
             localStorage.setItem('gmfleet_apps', JSON.stringify(applications));
             localStorage.setItem('gmfleet_vehicles', JSON.stringify(vehicles));
             localStorage.setItem('gmfleet_payments', JSON.stringify(payments));
         }
 
-        /**
-         * CONTRÔLE DE LA SIDEBAR (MOBILE)
-         * Alterne l'affichage du menu latéral sur les petits écrans.
-         */
+        // Mobile sidebar toggle
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
             if (sidebar) {
@@ -960,13 +889,7 @@
             }
         }
 
-        /**
-         * NAVIGATION INTERNE (SPA)
-         * Gère le basculement entre les sections sans rechargement de page.
-         * 
-         * @param {string} section - L'identifiant de la section à afficher.
-         * @param {HTMLElement} el - L'élément de menu cliqué (optionnel).
-         */
+        // Internal SPA Navigation 
         function navigate(section, el) {
             if (event) event.preventDefault();
 
@@ -1007,12 +930,7 @@
             if (section === 'flotte') renderFlotte();
         }
 
-        /**
-         * CONTRÔ        /**
-         * MISE À JOUR GLOBALE DE L'INTERFACE
-         * Point d'entrée principal pour synchroniser le DOM avec l'état des données.
-         * Appelé après chaque modification majeure (ajout, suppression, changement de statut).
-         */
+        // Global UI Sync
         function refreshUI() {
             updateKPIs();              // Calcul et affichage des statistiques
             renderDashboardTable();    // Vue d'accueil (4 derniers dossiers)
@@ -1028,10 +946,7 @@
             if (adminLabel) adminLabel.textContent = localStorage.getItem('gmfleet_admin_name') || 'Administrateur';
         }
 
-        /**
-         * GESTION DES INDICATEURS CLÉS (KPI)
-         * Calcule les métriques de performance et déclenche les animations de compteurs.
-         */
+        // Update KPIs and statistics
         function updateKPIs() {
             const total = applications.length;
             const attente = applications.filter(a => a.status === 'En attente').length;
@@ -1059,13 +974,7 @@
             }
         }
 
-        /**
-         * ANIMATION DE COMPTEUR NUMÉRIQUE
-         * Produit un effet de défilement fluide du chiffre de 0 à la valeur cible.
-         * 
-         * @param {string} id - L'ID de l'élément HTML cible.
-         * @param {number} target - La valeur finale à atteindre.
-         */
+        // Numeric counter animation
         function animateCount(id, target) {
             const el = document.getElementById(id);
             if (!el) return;
@@ -1087,10 +996,7 @@
             }, stepTime);
         }
 
-        /**
-         * GESTION DES BADGES DE NAVIGATION
-         * Rafraîchit le compteur de dossiers en attente dans le menu latéral.
-         */
+        // Navigation badge refresh
         function updateNavBadge() {
             const attente = applications.filter(a => a.status === 'En attente').length;
             const badge = document.getElementById('navBadge');
@@ -1104,10 +1010,7 @@
             }
         }
 
-        /**
-         * RENDU DU GRAPHIQUE À BARRES
-         * Génère dynamiquement les colonnes de tendance basées sur CHART_DATA.
-         */
+        // Weekly trend chart render
         function renderBarChart() {
             const chart = document.getElementById('barChart');
             const labels = document.getElementById('barLabels');
@@ -1129,10 +1032,7 @@
             });
         }
 
-        /**
-         * ANALYSE DES STATUTS (VUE ACCUEIL)
-         * Affiche des barres de progression pour chaque catégorie de dossiers.
-         */
+        // Status distribution bars
         function renderDonut() {
             const container = document.getElementById('chartDonut');
             if (!container) return;
@@ -1157,10 +1057,7 @@
             `).join('');
         }
 
-        /**
-         * TABLEAU RÉSUMÉ DU DASHBOARD
-         * Affiche les dossiers les plus récents sur la page principale.
-         */
+        // Dashboard recent rows
         function renderDashboardTable() {
             const body = document.getElementById('dashboardTable');
             if (!body) return;
@@ -1177,13 +1074,7 @@
             `).join('');
         }
 
-        /**
-         * UTILITAIRE : COLORATION DES STATUTS
-         * Retourne les classes CSS Tailwind correspondant à chaque état.
-         * 
-         * @param {string} status - Le libellé du statut.
-         * @returns {string} Classes CSS (bg/text).
-         */
+        // Utility: Status badge styling
         function getBadgeStyle(status) {
             switch (status) {
                 case 'Validé': return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500 dark:text-white font-bold px-3 py-1 rounded-full shadow-sm';
@@ -1193,10 +1084,7 @@
             }
         }
 
-        /**
-         * TABLEAU GLOBAL DES DOSSIERS
-         * Génère la liste complète des candidatures avec filtres de recherche.
-         */
+        // Global applications table render
         function renderCandidatures() {
             const body = document.getElementById('candidaturesBody');
             const emptyState = document.getElementById('emptyState');
@@ -1263,10 +1151,7 @@
         // Fonction déclenchée lors de la saisie dans la barre de recherche
         function filterTable() { renderCandidatures(); }
 
-        /**
-         * GESTION DE LA FLOTTE (PARC AUTOMOBILE)
-         * Affiche les véhicules sous forme de cartes d'état en temps réel.
-         */
+        // Fleet management cards render
         function renderFlotte() {
             const grid = document.getElementById('vehicleGrid');
             if (!grid) return;
@@ -1311,10 +1196,7 @@
             `).join('');
         }
 
-        /**
-         * REGISTRE COMPLET (RAPPORTS)
-         * Prépare le tableau pour l'impression et l'exportation Excel.
-         */
+        // REGISTRE COMPLET (RAPPORTS)
         function renderRapport() {
             const body = document.getElementById('reportTable');
             if (!body) return;
@@ -1388,11 +1270,7 @@
             openModal('detailModal');
         }
 
-        /**
-         * MISE À JOUR DE STATUT (DOSSIER)
-         * @param {number} id - L'ID du dossier.
-         * @param {string} newStatus - Le nouvel état (Validé, Refusé...).
-         */
+        // Update status (Application)
         function changeStatus(id, newStatus) {
             const index = applications.findIndex(a => a.id === id);
             if (index === -1) return;
@@ -1403,11 +1281,7 @@
             showToast(newStatus === 'Validé' ? 'success' : 'error', `Le dossier de ${applications[index].name} est désormais ${newStatus}.`);
         }
 
-        /**
-         * MISE À JOUR DE STATUT (VÉHICULE)
-         * @param {number} id - L'ID du véhicule.
-         * @param {string} status - Nouvel état (Disponible, Maintenance...).
-         */
+        // Update status (Vehicle)
         function changeVehicleStatus(id, status) {
             const index = vehicles.findIndex(v => v.id === id);
             if (index === -1) return;
@@ -1418,10 +1292,7 @@
             showToast('info', `Le statut du véhicule ${vehicles[index].model} a été mis à jour.`);
         }
 
-        /**
-         * SUPPRESSION D'UN VÉHICULE
-         * Retire un véhicule de la base après confirmation de l'utilisateur.
-         */
+        // Delete vehicle
         function deleteVehicle(id) {
             if (!confirm("Attention : Cette action est irréversible. Voulez-vous supprimer ce véhicule ?")) return;
 
@@ -1433,10 +1304,7 @@
 
 
 
-        /**
-         * AJOUT MANUEL D'UNE CANDIDATURE
-         * Récupère les données du formulaire et met à jour l'état global.
-         */
+        // Add candidate manually
         function addCandidate() {
             const nameEl = document.getElementById('addName');
             const vehicleEl = document.getElementById('addVehicle');
@@ -1470,10 +1338,7 @@
             showToast('success', `Dossier de ${newApp.name} enregistré.`);
         }
 
-        /**
-         * ENREGISTREMENT D'UN VÉHICULE
-         * Intègre un nouveau véhicule à la flotte GMFLEET.
-         */
+        // Register new vehicle
         function addVehicle() {
             const modelEl = document.getElementById('vehModel');
             const plateEl = document.getElementById('vehPlate');
@@ -1503,10 +1368,7 @@
             showToast('success', `Véhicule ${newVehicle.plate} ajouté à la flotte.`);
         }
 
-        /**
-         * EXPORTATION DES DONNÉES (EXCEL)
-         * Génère un fichier .xlsx professionnel à l'aide de la bibliothèque SheetJS.
-         */
+        // Excel Export (SheetJS)
         function exportExcel() {
             if (typeof XLSX === 'undefined') {
                 showToast('error', "Librairie d'exportation non chargée.");
@@ -1529,10 +1391,7 @@
             showToast('info', "Génération du rapport Excel terminée.");
         }
 
-        /**
-         * CONFIGURATION DU PROFIL
-         * Persistance des informations de l'administrateur.
-         */
+        // Update profile settings
         function saveSettings() {
             const name = document.getElementById('settingName').value.trim();
             if (name) {
@@ -1549,18 +1408,13 @@
             showToast('success', "Paramètres mis à jour.");
         }
 
-        /**
-         * NAVIGATION : DÉCONNEXION
-         * Détruit la session et redirige vers le portail d'accès.
-         */
+        // Logout
         function logout() {
             localStorage.removeItem('gmfleet_admin_logged');
             window.location.href = 'login.html';
         }
 
-        /**
-         * GESTION DES FENÊTRES MODALES
-         */
+        // Modal management
         function openModal(id) {
             const modal = document.getElementById(id);
             if (modal) modal.classList.remove('hidden');
@@ -1571,11 +1425,7 @@
             if (modal) modal.classList.add('hidden');
         }
 
-        /**
-         * SYSTÈME DE NOTIFICATIONS (TOAST)
-         * @param {string} type - 'success', 'error' ou 'info'.
-         * @param {string} msg - Le message à afficher.
-         */
+        // Notification system (Toast)
         function showToast(type, msg) {
             const toast = document.getElementById('toast');
             const icon = document.getElementById('toastIcon');
@@ -1597,17 +1447,15 @@
             setTimeout(() => toast.classList.add('hidden'), 4000);
         }
 
-        /**
-         * GESTION DU THÈME (DARK MODE)
-         */
+        // GESTION DU THÈME (DARK MODE)
+
         function toggleTheme() {
             const isDark = document.documentElement.classList.toggle('dark');
             localStorage.setItem('gmfleet_theme', isDark ? 'dark' : 'light');
         }
 
-        /**
-         * INITIALISATION AU CHARGEMENT
-         */
+        // INITIALISATION AU CHARGEMENT
+
         function init() {
             // Thème
             if (localStorage.getItem('gmfleet_theme') === 'dark') {
@@ -1631,9 +1479,8 @@
             });
         }
 
-        /**
-         * RACCOURCIS D'OUVERTURE DES MODALES (COMPATIBILITÉ UI)
-         */
+        //RACCOURCIS D'OUVERTURE DES MODALES (COMPATIBILITÉ UI)
+
         function openAddModal() { openModal('addModal'); }
         function openAddVehicleModal() { openModal('addVehicleModal'); }
 

@@ -1,0 +1,1645 @@
+<!DOCTYPE html>
+<html lang="fr"> <!-- On définit la langue de la page en français -->
+
+<head>
+    <meta charset="UTF-8"> <!-- Encodage des caractères standard pour le Web -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Assure que le site s'adapte bien aux écrans de mobiles -->
+    <title>Admin Dashboard - GMFLEET</title> <!-- Titre affiché dans l'onglet du navigateur -->
+    <meta name="description" content="Panneau d'administration GMFLEET - Gestion de la flotte et des candidatures">
+    <!-- Résumé pour le référencement (SEO) -->
+
+    <!-- Importation de TailwindCSS pour le style rapide et moderne -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Importation de la police Inter de Google Fonts (très lisible et professionnelle) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <!-- Bibliothèque d'icônes FontAwesome pour agrémenter l'interface visuellement -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Bibliothèque SheetJS pour permettre l'exportation des données vers Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <!-- 
+        CONFIGURATION TAILWIND CSS
+        Ce bloc définit les couleurs personnalisées et les paramètres de thème 
+        (mode sombre via la classe 'dark') pour cohérence avec le reste du projet.
+    -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        gmfRed: '#dc2626',
+                        gmfBlue: '#1e3a8a',
+                        gmfAccentBlue: '#2563eb',
+                        darkBg: '#0f172a'
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-out forwards',
+                        'pulse-custom': 'pulse 2s infinite'
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(10px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .section-panel { display: none; }
+        .section-panel.active { display: block; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .dark ::-webkit-scrollbar-thumb {
+            background: #334155;
+        }
+
+        .modal-overlay {
+            backdrop-filter: blur(6px);
+            z-index: 1000;
+        }
+
+        .chart-bar {
+            transition: height 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @media print {
+
+            .no-print,
+            #sidebar,
+            header,
+            nav,
+            button {
+                display: none !important;
+            }
+
+            main {
+                overflow: visible !important;
+                height: auto !important;
+            }
+
+            .section-panel {
+                display: none !important;
+            }
+
+            .section-panel.active {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+
+<!-- Le corps de la page avec un layout en colonne pour la structure globale -->
+
+<body class="bg-gray-50 text-gray-800 flex h-screen overflow-hidden theme-transition" id="appBody">
+
+    <!-- 
+        BARRE LATÉRALE (SIDEBAR)
+        Navigation principale de l'administration avec identité visuelle GM FLEET.
+        Gère l'affichage adaptatif (responsive) et l'état actif des menus.
+    -->
+    <aside id="sidebar"
+        class="w-64 bg-gradient-to-b from-blue-900 via-blue-800 to-blue-700 flex flex-col shrink-0 shadow-xl transition-transform duration-300 -translate-x-full md:translate-x-0 fixed md:relative h-full z-50">
+
+        <!-- Logo GMFLEET -->
+        <div class="h-16 flex items-center px-6 border-b border-white/10">
+            <span class="text-xl font-black tracking-tighter">
+                <span class="text-white">GM</span><span class="text-red-400">FLEET</span>
+            </span>
+            <span
+                class="ml-2 text-[10px] uppercase font-bold text-white/50 bg-white/10 px-2 py-0.5 rounded-md border border-white/10">Admin</span>
+        </div>
+
+        <!-- Profil Administrateur (Condensé) -->
+        <div class="px-4 py-6 border-b border-white/10">
+            <div class="flex items-center space-x-3">
+                <div
+                    class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center font-bold text-white border border-white/10">
+                    A</div>
+                <div class="min-w-0">
+                    <p class="text-sm font-bold text-white truncate" id="adminName">Admin GMFLEET</p>
+                    <p class="text-[10px] uppercase tracking-wider text-blue-200/50 font-bold">Manager</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Liens de Navigation -->
+        <nav class="flex-1 px-3 py-6 space-y-1 overflow-y-auto">
+            <p class="text-[10px] uppercase tracking-widest text-white/30 font-bold px-4 mb-4">Menu principal</p>
+
+            <a href="#"
+                class="nav-link active flex items-center px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 group bg-white/10 text-white"
+                data-section="dashboard" onclick="navigate('dashboard', this)">
+                <i class="fas fa-chart-pie w-5 mr-3 opacity-70 group-hover:opacity-100"></i>
+                <span>Tableau de bord</span>
+            </a>
+
+            <a href="#"
+                class="nav-link flex items-center px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 group text-white/70 hover:bg-white/5 hover:text-white"
+                data-section="candidatures" onclick="navigate('candidatures', this)">
+                <i class="fas fa-users w-5 mr-3 opacity-70 group-hover:opacity-100"></i>
+                <span>Candidatures</span>
+                <span id="navBadge"
+                    class="ml-auto bg-amber-400 text-amber-950 text-[10px] font-black px-2 py-0.5 rounded-full hidden">0</span>
+            </a>
+
+            <a href="#"
+                class="nav-link flex items-center px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 group text-white/70 hover:bg-white/5 hover:text-white"
+                data-section="flotte" onclick="navigate('flotte', this)">
+                <i class="fas fa-car w-5 mr-3 opacity-70 group-hover:opacity-100"></i>
+                <span>Flotte</span>
+            </a>
+
+            <a href="#"
+                class="nav-link flex items-center px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 group text-white/70 hover:bg-white/5 hover:text-white"
+                data-section="rapports" onclick="navigate('rapports', this)">
+                <i class="fas fa-chart-bar w-5 mr-3 opacity-70 group-hover:opacity-100"></i>
+                <span>Rapports</span>
+            </a>
+
+            <p class="text-[10px] uppercase tracking-widest text-white/30 font-bold px-4 mt-8 mb-4">Système</p>
+
+            <a href="#"
+                class="nav-link flex items-center px-4 py-3 rounded-xl text-sm font-medium transition-all duration-200 group text-white/70 hover:bg-white/5 hover:text-white"
+                data-section="parametres" onclick="navigate('parametres', this)">
+                <i class="fas fa-cog w-5 mr-3 opacity-70 group-hover:opacity-100"></i>
+                <span>Paramètres</span>
+            </a>
+        </nav>
+
+        <!-- Actions Secondaires (Déconnexion) -->
+        <div class="px-3 py-6 border-t border-white/10 space-y-2">
+            <a href="index.html"
+                class="flex items-center px-4 py-2.5 rounded-xl text-xs font-semibold text-white/50 hover:text-white hover:bg-white/5 transition-colors">
+                <i class="fas fa-external-link-alt w-5 mr-3"></i> Accéder au site
+            </a>
+            <button onclick="logout()"
+                class="w-full flex items-center px-4 py-2.5 rounded-xl text-xs font-bold text-red-300/70 hover:text-red-200 hover:bg-red-500/10 transition-colors">
+                <i class="fas fa-power-off w-5 mr-3"></i> Déconnexion
+            </button>
+        </div>
+    </aside>
+
+    <!-- ===== CONTENU PRINCIPAL (ZOnE DE DROITE) ===== -->
+    <main class="flex-1 flex flex-col h-full overflow-hidden">
+
+        <!-- 
+        BARRE D'EN-TÊTE (HEADER)
+        Contient les informations contextuelles de la page et les contrôles globaux 
+        (Thème, Notifications, Profil).
+    -->
+        <header
+            class="h-16 bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 flex items-center justify-between px-6 shrink-0 z-10 transition-colors duration-300 shadow-sm">
+
+            <!-- Contrôles Mobiles & Titre -->
+            <div class="flex items-center space-x-4">
+                <button onclick="toggleSidebar()" class="md:hidden text-gray-500 hover:text-gray-900 transition-colors">
+                    <i class="fas fa-bars text-xl"></i>
+                </button>
+                <div>
+                    <h1 class="text-base font-black text-gray-900 dark:text-white" id="pageTitle">Tableau de bord</h1>
+                    <p class="text-[10px] uppercase font-bold text-gray-400 dark:text-slate-500 tracking-wider"
+                        id="pageDate"></p>
+                </div>
+            </div>
+
+            <!-- Actions Globales -->
+            <div class="flex items-center space-x-6">
+                <!-- Sélecteur de Thème -->
+                <div
+                    class="flex items-center space-x-3 bg-gray-100 dark:bg-slate-900/50 p-1 rounded-full border border-gray-200 dark:border-slate-700">
+                    <button onclick="toggleTheme()"
+                        class="w-7 h-7 flex items-center justify-center rounded-full transition-all duration-300 bg-white dark:bg-slate-700 text-amber-500 dark:text-blue-400 shadow-sm">
+                        <i class="fas fa-sun text-xs dark:hidden"></i>
+                        <i class="fas fa-moon text-xs hidden dark:block"></i>
+                    </button>
+                </div>
+
+                <!-- Notifications -->
+                <button class="relative text-gray-400 hover:text-blue-600 transition-colors group"
+                    onclick="navigate('candidatures', document.querySelector('[data-section=candidatures]'))">
+                    <i class="fas fa-bell text-lg"></i>
+                    <span id="notifDot"
+                        class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 border-2 border-white dark:border-slate-800 rounded-full animate-pulse hidden"></span>
+                </button>
+
+                <!-- Avatar Profil -->
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-indigo-700 flex items-center justify-center font-bold text-sm text-white cursor-pointer shadow-lg shadow-blue-500/20 hover:scale-105 transition-transform"
+                    onclick="navigate('parametres', document.querySelector('[data-section=parametres]'))">
+                    A
+                </div>
+            </div>
+        </header>
+
+        <!-- Zone de contenu défilante (Le coeur de l'admin) -->
+        <div class="flex-1 overflow-y-auto theme-transition" style="background-color:var(--bg-main)">
+
+            <!-- 
+            ZONE DE CONTENU PRÉNCIPALE
+            Conteneur défilant pour les différentes sections de l'administration.
+        -->
+            <div class="flex-1 overflow-y-auto bg-gray-50 dark:bg-slate-900 transition-colors duration-300">
+
+                <!-- 
+                SECTION : TABLEAU DE BORD (DASHBOARD)
+                Vue d'ensemble de l'activité avec KPIs animés et graphiques de performance.
+            -->
+                <section id="section-dashboard" class="section-panel active p-6 max-w-[1600px] mx-auto space-y-6">
+
+                    <!-- Grille des Indicateurs Clés (KPIs) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+                        <!-- Carte : Total des Candidatures -->
+                        <div
+                            class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-all duration-300 group">
+                            <div class="flex items-center justify-between mb-4">
+                                <div
+                                    class="w-12 h-12 rounded-2xl bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-file-invoice text-xl"></i>
+                                </div>
+                                <span
+                                    class="text-[10px] font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-500/10 px-2.5 py-1 rounded-lg uppercase tracking-wider">+12%</span>
+                            </div>
+                            <h3 class="text-3xl font-black text-gray-900 dark:text-white mb-1" id="kpiTotal">0</h3>
+                            <p class="text-xs font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest">
+                                Total Dossiers</p>
+                        </div>
+
+                        <!-- Carte : Dossiers en Attente -->
+                        <div
+                            class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-all duration-300 group">
+                            <div class="flex items-center justify-between mb-4">
+                                <div
+                                    class="w-12 h-12 rounded-2xl bg-amber-50 dark:bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400 group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-clock text-xl"></i>
+                                </div>
+                                <span
+                                    class="text-[10px] font-bold text-amber-600 bg-amber-50 dark:bg-amber-500/10 px-2.5 py-1 rounded-lg uppercase tracking-wider">En
+                                    cours</span>
+                            </div>
+                            <h3 class="text-3xl font-black text-gray-900 dark:text-white mb-1" id="kpiAttente">0</h3>
+                            <p class="text-xs font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest">En
+                                attente</p>
+                        </div>
+
+                        <!-- Carte : Chauffeurs Validés -->
+                        <div
+                            class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-all duration-300 group">
+                            <div class="flex items-center justify-between mb-4">
+                                <div
+                                    class="w-12 h-12 rounded-2xl bg-emerald-50 dark:bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-user-check text-xl"></i>
+                                </div>
+                                <span
+                                    class="text-[10px] font-bold text-blue-600 bg-blue-50 dark:bg-blue-500/10 px-2.5 py-1 rounded-lg uppercase tracking-wider">+5.2%</span>
+                            </div>
+                            <h3 class="text-3xl font-black text-gray-900 dark:text-white mb-1" id="kpiValide">0</h3>
+                            <p class="text-xs font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest">
+                                Approuvés</p>
+                        </div>
+
+                        <!-- Carte : Flotte Active -->
+                        <div
+                            class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-all duration-300 group">
+                            <div class="flex items-center justify-between mb-4">
+                                <div
+                                    class="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-500/10 flex items-center justify-center text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform">
+                                    <i class="fas fa-car-side text-xl"></i>
+                                </div>
+                                <span
+                                    class="text-[10px] font-bold text-purple-600 bg-purple-50 dark:bg-purple-500/10 px-2.5 py-1 rounded-lg uppercase tracking-wider">Flotte</span>
+                            </div>
+                            <h3 class="text-3xl font-black text-gray-900 dark:text-white mb-1" id="kpiFlotte">0</h3>
+                            <p class="text-xs font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest">
+                                Véhicules</p>
+                        </div>
+                    </div>
+
+                    <!-- Section Analytique (Graphiques) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+                        <!-- Graphique : Évolution Hebdomadaire -->
+                        <div
+                            class="lg:col-span-2 bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm">
+                            <div class="flex items-center justify-between mb-8">
+                                <div>
+                                    <h3
+                                        class="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wider">
+                                        Activité hebdomadaire</h3>
+                                    <p
+                                        class="text-[10px] text-gray-400 dark:text-slate-500 font-bold uppercase mt-1 tracking-widest">
+                                        Candidatures par période</p>
+                                </div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span>
+                                    <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
+                                </div>
+                            </div>
+                            <div class="flex items-end justify-between h-40 gap-3" id="barChart"></div>
+                            <div class="flex justify-between text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase mt-4 px-2"
+                                id="barLabels"></div>
+                        </div>
+
+                        <!-- Graphique : Répartition des Statuts -->
+                        <div
+                            class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm">
+                            <h3 class="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wider mb-8">
+                                Répartition</h3>
+                            <div class="space-y-6" id="chartDonut"></div>
+                        </div>
+                    </div>
+
+                    <!-- Liste : Candidatures Récentes (Aperçu) -->
+                    <div
+                        class="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div
+                            class="px-6 py-5 border-b border-gray-100 dark:border-slate-700 flex items-center justify-between">
+                            <h3 class="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wider">
+                                Candidatures récentes</h3>
+                            <button
+                                onclick="navigate('candidatures', document.querySelector('[data-section=candidatures]'))"
+                                class="text-[10px] font-black uppercase text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 transition-colors">
+                                Voir tout <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr
+                                        class="bg-gray-50/50 dark:bg-slate-900/50 text-[10px] text-gray-400 dark:text-slate-500 uppercase font-black tracking-widest">
+                                        <th class="px-6 py-4">Candidat</th>
+                                        <th class="px-6 py-4">Véhicule souhaité</th>
+                                        <th class="px-6 py-4 text-right">Statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboardTable" class="divide-y divide-gray-100 dark:divide-slate-700">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- 
+                SECTION : GESTION DES CANDIDATURES
+                Interface de filtrage et d'action sur l'ensemble des dossiers chauffeurs.
+            -->
+                <section id="section-candidatures" class="section-panel p-6 max-w-[1600px] mx-auto space-y-6">
+
+                    <!-- Barre d'outils : Recherche et Filtres -->
+                    <div class="flex flex-wrap gap-4 items-center justify-between">
+                        <div class="flex flex-1 min-w-[300px] gap-2">
+                            <div class="relative flex-1">
+                                <i class="fas fa-search absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+                                <input type="text" id="searchInput" placeholder="Rechercher un chauffeur..."
+                                    oninput="filterTable()"
+                                    class="w-full pl-11 pr-4 py-3 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all dark:text-white">
+                            </div>
+                            <select id="filterStatus" onchange="filterTable()"
+                                class="px-4 py-3 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500 transition-all dark:text-white font-bold">
+                                <option value="">Tous les statuts</option>
+                                <option value="En attente">En attente</option>
+                                <option value="Validé">Validé</option>
+                                <option value="Refusé">Refusé</option>
+                            </select>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="openAddModal()"
+                                class="flex items-center space-x-2 bg-red-600 hover:bg-red-700 text-white px-6 py-3 rounded-xl text-sm font-black transition-all shadow-lg shadow-red-500/20">
+                                <i class="fas fa-plus"></i><span>Ajouter un dossier</span>
+                            </button>
+                            <button onclick="loadData()"
+                                class="p-3 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-gray-500 hover:text-blue-600 rounded-xl transition-all shadow-sm">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Table Multiniveaux des Candidatures -->
+                    <div
+                        class="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr
+                                        class="bg-gray-50/50 dark:bg-slate-900/50 text-[10px] text-gray-400 dark:text-slate-500 uppercase font-black tracking-widest">
+                                        <th class="px-6 py-5">Candidat</th>
+                                        <th class="px-6 py-5">Véhicule</th>
+                                        <th class="px-6 py-5">Contact</th>
+                                        <th class="px-6 py-5">Date dépôt</th>
+                                        <th class="px-6 py-5">Statut</th>
+                                        <th class="px-6 py-5 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="candidaturesBody" class="divide-y divide-gray-100 dark:divide-slate-700">
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- État Vide : Aucun résultat -->
+                        <div id="emptyState" class="hidden py-24 text-center">
+                            <div
+                                class="w-20 h-20 bg-gray-50 dark:bg-slate-900 rounded-full flex items-center justify-center mx-auto mb-6">
+                                <i class="fas fa-search text-gray-300 text-2xl"></i>
+                            </div>
+                            <h4 class="text-gray-900 dark:text-white font-black uppercase tracking-wider">Aucun résultat
+                            </h4>
+                            <p class="text-xs text-gray-400 dark:text-slate-500 mt-2">Affinez vos filtres ou effectuez
+                                une nouvelle recherche</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== SECTION : GESTION DE LA FLOTTE ==================== -->
+                <!-- 
+                SECTION : GESTION DE LA FLOTTE
+                Suivi de l'état des véhicules (Disponibles, Loués, Maintenance).
+                Permet l'ajout et la modification des caractéristiques techniques.
+            -->
+                <section id="section-flotte" class="section-panel p-6 max-w-[1600px] mx-auto space-y-6">
+
+                    <!-- En-tête de Section -->
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wider">Flotte
+                                Automobile</h2>
+                            <p
+                                class="text-[10px] text-gray-400 dark:text-slate-500 font-bold uppercase mt-1 tracking-widest">
+                                Suivi opérationnel en temps réel</p>
+                        </div>
+                        <button onclick="openAddVehicleModal()"
+                            class="flex items-center space-x-2 bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-xl text-sm font-black transition-all shadow-lg shadow-blue-500/20">
+                            <i class="fas fa-plus"></i><span>Enregistrer un véhicule</span>
+                        </button>
+                    </div>
+
+                    <!-- Indicateurs de Disponibilité (KPIs Flotte) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div
+                            class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm text-center">
+                            <p class="text-3xl font-black text-emerald-500 mb-1" id="flotteDisponible">0</p>
+                            <p
+                                class="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest">
+                                Disponibles</p>
+                        </div>
+                        <div
+                            class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm text-center">
+                            <p class="text-3xl font-black text-amber-500 mb-1" id="flotteEnLocation">0</p>
+                            <p
+                                class="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest">
+                                En location</p>
+                        </div>
+                        <div
+                            class="bg-white dark:bg-slate-800 p-5 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm text-center">
+                            <p class="text-3xl font-black text-red-500 mb-1" id="flotteMaintenance">0</p>
+                            <p
+                                class="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest">
+                                Maintenance</p>
+                        </div>
+                    </div>
+
+                    <!-- Grille des Véhicules -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6" id="vehicleGrid">
+                        <!-- Rendu dynamique via renderFlotte() -->
+                    </div>
+                </section>
+
+                <!-- ==================== SECTION : RAPPORTS ET ANALYSES ==================== -->
+                <!-- 
+                SECTION : RAPPORTS ET ANALYSES
+                Outils de génération de rapports et d'export de données pour la direction.
+            -->
+                <section id="section-rapports" class="section-panel p-6 max-w-[1600px] mx-auto space-y-6">
+
+                    <!-- Contrôles d'Export -->
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wider">
+                                Rapports d'activité</h2>
+                            <p
+                                class="text-[10px] text-gray-400 dark:text-slate-500 font-bold uppercase mt-1 tracking-widest">
+                                Analyse et extraction de données</p>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button onclick="window.print()"
+                                class="no-print flex items-center space-x-2 bg-white dark:bg-slate-800 border border-gray-200 dark:border-slate-700 text-gray-700 dark:text-gray-300 px-5 py-3 rounded-xl text-sm font-bold hover:bg-gray-50 dark:hover:bg-slate-700 transition-all shadow-sm">
+                                <i class="fas fa-print"></i><span>Imprimer</span>
+                            </button>
+                            <button onclick="exportExcel()"
+                                class="no-print flex items-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-xl text-sm font-black transition-all shadow-lg shadow-emerald-500/20">
+                                <i class="fas fa-file-excel"></i><span>Export Excel</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Résumé des Performances (KPIs Rapports) -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div
+                            class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm">
+                            <i class="fas fa-users text-blue-500 mb-4 block"></i>
+                            <h4 class="text-2xl font-black text-gray-900 dark:text-white mb-1" id="rptTotal">0</h4>
+                            <p
+                                class="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest">
+                                Dossiers traités</p>
+                        </div>
+                        <div
+                            class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm">
+                            <i class="fas fa-chart-line text-emerald-500 mb-4 block"></i>
+                            <h4 class="text-2xl font-black text-gray-900 dark:text-white mb-1" id="rptTaux">0%</h4>
+                            <p
+                                class="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest">
+                                Taux d'approbation</p>
+                        </div>
+                        <div
+                            class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm">
+                            <i class="fas fa-car-side text-purple-500 mb-4 block"></i>
+                            <h4 class="text-2xl font-black text-gray-900 dark:text-white mb-1" id="rptFlotte">0</h4>
+                            <p
+                                class="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest">
+                                Taille du parc</p>
+                        </div>
+                        <div
+                            class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm">
+                            <i class="fas fa-calendar-check text-orange-500 mb-4 block"></i>
+                            <h4 class="text-2xl font-black text-gray-900 dark:text-white mb-1" id="rptMois">Avr. 2026
+                            </h4>
+                            <p
+                                class="text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase tracking-widest">
+                                Période actuelle</p>
+                        </div>
+                    </div>
+
+                    <!-- Table Détailée des Rapports -->
+                    <div
+                        class="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm overflow-hidden">
+                        <div class="px-6 py-5 border-b border-gray-100 dark:border-slate-700">
+                            <h3 class="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wider">
+                                Registre détaillé des dossiers</h3>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr
+                                        class="bg-gray-50/50 dark:bg-slate-900/50 text-[10px] text-gray-400 dark:text-slate-500 uppercase font-black tracking-widest">
+                                        <th class="px-6 py-5">#</th>
+                                        <th class="px-6 py-5">Candidat</th>
+                                        <th class="px-6 py-5">Véhicule</th>
+                                        <th class="px-6 py-5">Contact</th>
+                                        <th class="px-6 py-5">Date</th>
+                                        <th class="px-6 py-5">Statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reportTable" class="divide-y divide-gray-100 dark:divide-slate-700"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+
+                <!-- ==================== SECTION : PARAMÈTRES DU COMPTE ==================== -->
+                <!-- 
+                SECTION : PARAMÈTRES DU COMPTE
+                Configuration des informations personnelles de l'administrateur
+                et gestion de la sécurité (mots de passe).
+            -->
+                <section id="section-parametres" class="section-panel p-6 max-w-2xl mx-auto space-y-6">
+                    <div>
+                        <h2 class="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wider">Paramètres
+                            du compte</h2>
+                        <p
+                            class="text-[10px] text-gray-400 dark:text-slate-500 font-bold uppercase mt-1 tracking-widest">
+                            Configuration et Sécurité</p>
+                    </div>
+
+                    <!-- Formulaire : Profil Administrateur -->
+                    <div
+                        class="bg-white dark:bg-slate-800 p-8 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm space-y-6">
+                        <h3 class="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-3">
+                            <div
+                                class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-500/10 flex items-center justify-center text-blue-600">
+                                <i class="fas fa-id-card-alt"></i>
+                            </div>
+                            Identité Administrateur
+                        </h3>
+                        <div class="grid grid-cols-1 gap-6">
+                            <div class="space-y-2">
+                                <label
+                                    class="text-[10px] font-black text-gray-400 dark:text-slate-500 uppercase tracking-widest">Nom
+                                    Complet</label>
+                                <input type="text" id="settingName" value="Admin GMFLEET"
+                                    class="w-full px-4 py-3.5 bg-gray-50 dark:bg-slate-900/50 border border-gray-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all dark:text-white font-semibold">
+                            </div>
+                            <div class="space-y-2">
+                                <label
+                                    class="text-[10px] font-black text-gray-400 dark:text-slate-500 uppercase tracking-widest">Email
+                                    Professionnel</label>
+                                <input type="email" id="settingEmail" value="admin@gmfleet.cd"
+                                    class="w-full px-4 py-3.5 bg-gray-50 dark:bg-slate-900/50 border border-gray-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all dark:text-white font-semibold">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Formulaire : Sécurité -->
+                    <div
+                        class="bg-white dark:bg-slate-800 p-8 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm space-y-6">
+                        <h3 class="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-3">
+                            <div
+                                class="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-500/10 flex items-center justify-center text-amber-600">
+                                <i class="fas fa-shield-alt"></i>
+                            </div>
+                            Sécurité du compte
+                        </h3>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label
+                                    class="text-[10px] font-black text-gray-400 dark:text-slate-500 uppercase tracking-widest">Mot
+                                    de passe actuel</label>
+                                <input type="password" id="settingOldPwd" placeholder="••••••••"
+                                    class="w-full px-4 py-3.5 bg-gray-50 dark:bg-slate-900/50 border border-gray-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all dark:text-white font-semibold">
+                            </div>
+                            <div class="space-y-2">
+                                <label
+                                    class="text-[10px] font-black text-gray-400 dark:text-slate-500 uppercase tracking-widest">Nouveau
+                                    mot de passe</label>
+                                <input type="password" id="settingNewPwd" placeholder="••••••••"
+                                    class="w-full px-4 py-3.5 bg-gray-50 dark:bg-slate-900/50 border border-gray-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all dark:text-white font-semibold">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions de Sauvegarde -->
+                    <div class="flex items-center gap-4 pt-4">
+                        <button onclick="saveSettings()"
+                            class="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 rounded-xl text-sm font-black transition-all shadow-lg shadow-blue-500/20">
+                            <i class="fas fa-save mr-2"></i>Mettre à jour
+                        </button>
+                        <button onclick="logout()"
+                            class="px-8 py-4 text-red-500 hover:text-white hover:bg-red-500 border border-red-500/20 rounded-xl text-sm font-black transition-all">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Déconnexion
+                        </button>
+                    </div>
+
+                    <!-- Notification de succès -->
+                    <div id="settingMsg"
+                        class="hidden animate-fade-in bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 text-sm font-bold p-4 rounded-xl text-center">
+                        <i class="fas fa-check-circle mr-2"></i>Vos modifications ont été enregistrées avec succès.
+                    </div>
+                </section>
+
+            </div><!-- Fin de la zone défilante -->
+    </main>
+
+    <!-- ==================== FENÊTRE MODALE : DÉTAIL D'UNE CANDIDATURE ==================== -->
+    <!-- 
+        FENÊTRE MODALE : DÉTAIL D'UNE CANDIDATURE
+        Affiche l'intégralité des documents et informations fournis par le chauffeur.
+    -->
+    <div id="detailModal"
+        class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[1000] flex items-center justify-center p-4">
+        <div
+            class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden border border-gray-200 dark:border-slate-700 animate-fade-in">
+            <div class="px-8 py-6 border-b border-gray-100 dark:border-slate-700 flex items-center justify-between">
+                <h3 class="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wider">Détails de la
+                    demande</h3>
+                <button onclick="closeModal('detailModal')"
+                    class="text-gray-400 hover:text-red-500 transition-colors text-xl"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <div class="p-8 max-h-[70vh] overflow-y-auto" id="detailContent"></div>
+            <div
+                class="px-8 py-6 border-t border-gray-100 dark:border-slate-700 bg-gray-50 dark:bg-slate-900/50 flex justify-end gap-3">
+                <button id="modalRefuse"
+                    class="px-6 py-3 text-red-600 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-xl text-sm font-black transition-all">Refuser</button>
+                <button id="modalValide"
+                    class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-black transition-all shadow-lg shadow-emerald-500/20">Valider
+                    le profil</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 
+        FENÊTRE MODALE : AJOUTER UNE CANDIDATURE
+        Formulaire de saisie rapide pour enregistrer un nouveau chauffeur manuellement.
+    -->
+    <div id="addModal"
+        class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[1000] flex items-center justify-center p-4">
+        <div
+            class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-gray-200 dark:border-slate-700 animate-fade-in text-left">
+            <div class="px-8 py-6 border-b border-gray-100 dark:border-slate-700 flex items-center justify-between">
+                <h3 class="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wider">Nouveau dossier
+                </h3>
+                <button onclick="closeModal('addModal')"
+                    class="text-gray-400 hover:text-red-500 transition-colors text-xl"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <div class="p-8 space-y-5">
+                <div class="space-y-2">
+                    <label
+                        class="text-[10px] font-black text-gray-400 dark:text-slate-500 uppercase tracking-widest">Nom
+                        Complet</label>
+                    <input type="text" id="addName" placeholder="Ex: Jean Kabasele"
+                        class="w-full px-4 py-3 bg-gray-50 dark:bg-slate-900/50 border border-gray-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all dark:text-white font-semibold">
+                </div>
+                <div class="space-y-2">
+                    <label
+                        class="text-[10px] font-black text-gray-400 dark:text-slate-500 uppercase tracking-widest">Véhicule
+                        souhaité</label>
+                    <select id="addVehicle"
+                        class="w-full px-4 py-3 bg-gray-50 dark:bg-slate-900/50 border border-gray-200 dark:border-slate-700 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500 transition-all dark:text-white font-bold">
+                        <option value="">-- Sélectionner --</option>
+                    </select>
+                </div>
+                <div class="space-y-2">
+                    <label
+                        class="text-[10px] font-black text-gray-400 dark:text-slate-500 uppercase tracking-widest">Téléphone</label>
+                    <input type="tel" id="addPhone" placeholder="+243 XXX XXX XXX"
+                        class="w-full px-4 py-3 bg-gray-50 dark:bg-slate-900/50 border border-gray-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all dark:text-white font-semibold">
+                </div>
+                <div class="space-y-2">
+                    <label
+                        class="text-[10px] font-black text-gray-400 dark:text-slate-500 uppercase tracking-widest">Notes
+                        internes</label>
+                    <textarea id="addNote" rows="2" placeholder="Observations facultatives..."
+                        class="w-full px-4 py-3 bg-gray-50 dark:bg-slate-900/50 border border-gray-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all dark:text-white resize-none"></textarea>
+                </div>
+            </div>
+            <div
+                class="px-8 py-6 border-t border-gray-100 dark:border-slate-700 bg-gray-50 dark:bg-slate-900/50 flex justify-end gap-3">
+                <button onclick="closeModal('addModal')"
+                    class="px-5 py-3 text-gray-500 hover:text-gray-800 dark:hover:text-white text-xs font-bold transition-all uppercase tracking-widest">Annuler</button>
+                <button onclick="addCandidate()"
+                    class="px-6 py-3 bg-red-600 hover:bg-red-700 text-white rounded-xl text-sm font-black transition-all shadow-lg shadow-red-500/20">Enregistrer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 
+        FENÊTRE MODALE : AJOUTER UN VÉHICULE
+        Permet d'étendre la flotte disponible en enregistrant un nouveau matricule.
+    -->
+    <div id="addVehicleModal"
+        class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-[1000] flex items-center justify-center p-4">
+        <div
+            class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-md overflow-hidden border border-gray-200 dark:border-slate-700 animate-fade-in text-left">
+            <div class="px-8 py-6 border-b border-gray-100 dark:border-slate-700 flex items-center justify-between">
+                <h3 class="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wider">Nouveau véhicule
+                </h3>
+                <button onclick="closeModal('addVehicleModal')"
+                    class="text-gray-400 hover:text-red-500 transition-colors text-xl"><i
+                        class="fas fa-times"></i></button>
+            </div>
+            <div class="p-8 space-y-5">
+                <div class="space-y-2">
+                    <label
+                        class="text-[10px] font-black text-gray-400 dark:text-slate-500 uppercase tracking-widest">Modèle
+                        / Marque</label>
+                    <input type="text" id="vehModel" placeholder="Ex: Toyota Vitz"
+                        class="w-full px-4 py-3 bg-gray-50 dark:bg-slate-900/50 border border-gray-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all dark:text-white font-semibold">
+                </div>
+                <div class="space-y-2">
+                    <label
+                        class="text-[10px] font-black text-gray-400 dark:text-slate-500 uppercase tracking-widest">Numéro
+                        de Plaque</label>
+                    <input type="text" id="vehPlate" placeholder="Ex: KN 123 AB"
+                        class="w-full px-4 py-3 bg-gray-50 dark:bg-slate-900/50 border border-gray-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all dark:text-white font-semibold uppercase">
+                </div>
+                <div class="space-y-2">
+                    <label
+                        class="text-[10px] font-black text-gray-400 dark:text-slate-500 uppercase tracking-widest">État
+                        Opérationnel</label>
+                    <select id="vehStatus"
+                        class="w-full px-4 py-3 bg-gray-50 dark:bg-slate-900/50 border border-gray-200 dark:border-slate-700 rounded-xl text-sm outline-none focus:ring-2 focus:ring-blue-500 transition-all dark:text-white font-bold">
+                        <option value="Disponible">🟢 Disponible</option>
+                        <option value="En location">🟡 En location</option>
+                        <option value="Maintenance">🔴 Maintenance</option>
+                    </select>
+                </div>
+                <div class="space-y-2">
+                    <label
+                        class="text-[10px] font-black text-gray-400 dark:text-slate-500 uppercase tracking-widest">Conducteur
+                        Assigné</label>
+                    <input type="text" id="vehDriver" placeholder="—"
+                        class="w-full px-4 py-3 bg-gray-50 dark:bg-slate-900/50 border border-gray-200 dark:border-slate-700 rounded-xl text-sm focus:ring-2 focus:ring-blue-500 outline-none transition-all dark:text-white font-semibold">
+                </div>
+            </div>
+            <div
+                class="px-8 py-6 border-t border-gray-100 dark:border-slate-700 bg-gray-50 dark:bg-slate-900/50 flex justify-end gap-3">
+                <button onclick="closeModal('addVehicleModal')"
+                    class="px-5 py-3 text-gray-500 hover:text-gray-800 dark:hover:text-white text-xs font-bold transition-all uppercase tracking-widest">Annuler</button>
+                <button onclick="addVehicle()"
+                    class="px-6 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-black transition-all shadow-lg shadow-blue-500/20">Ajouter
+                    au parc</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- 
+        COMPOSANT TOAST (NOTIFICATIONS)
+        Affiche des messages de confirmation ou d'erreur de manière non-intrusive.
+    -->
+    <div id="toast"
+        class="fixed bottom-8 right-8 z-[2000] hidden flex items-center p-5 rounded-2xl bg-white dark:bg-slate-800 border border-gray-100 dark:border-slate-700 shadow-2xl min-w-[300px] animate-fade-in">
+        <div id="toastIcon" class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"></div>
+        <p id="toastMsg" class="ml-4 text-sm font-bold text-gray-900 dark:text-white"></p>
+    </div>
+
+    <script>
+            /**
+             * ============================================================================
+             * GMFLEET - SYSTÈME DE GESTION ADMINISTRATIVE (BACK-OFFICE)
+             * ============================================================================
+             * Ce script pilote l'intégralité des fonctionnalités du tableau de bord.
+             * Architecture : Single Page Application (SPA) basée sur le localStorage.
+             * 
+             * @auteurs Équipe IT LOSAKO
+             * @version 2.1.0 (Migration Tailwind CSS)
+             * ============================================================================
+             */
+
+            /**
+             * PROTECTION DE L'ACCÈS (AUTH GUARD)
+             * Vérifie immédiatement si une session administrateur est active.
+             * Redirige vers la page de connexion en cas d'absence de jeton.
+             */
+            (function () {
+                if (localStorage.getItem('gmfleet_admin_logged') !== 'true') {
+                    window.location.href = 'login.html';
+                }
+            })();
+
+        // --- ÉTAT GLOBAL DE L'APPLICATION ---
+        let applications = []; // Registre des candidatures chauffeurs
+        let vehicles = [];     // Inventaire de la flotte automobile
+        let payments = [];     // Historique des transactions (si implémenté)
+
+        /**
+         * DONNÉES DE DÉMONSTRATION (MOCK DATA)
+         * Utilisées uniquement lors du premier chargement ou si le stockage est vide.
+         */
+        const MOCK_APPS = [
+            { id: 1, name: 'Jean Kabasele', vehicle: 'Toyota IST', phone: '+243990123456', date: '14/04/2026', status: 'En attente', note: 'Chauffeur expérimenté, 5 ans d\'expérience.' },
+            { id: 2, name: 'Marie Mutombo', vehicle: 'Suzuki Swift', phone: '+243810987654', date: '13/04/2026', status: 'Validé', note: 'Profil vérifié, documents complets.' },
+            { id: 3, name: 'Patrick Ngoy', vehicle: 'Toyota Vitz', phone: '+243998765432', date: '12/04/2026', status: 'Refusé', note: 'Dossier incomplet, documents manquants.' },
+            { id: 4, name: 'Grace Kabila', vehicle: 'Hyundai i10', phone: '+243893456789', date: '11/04/2026', status: 'En attente', note: 'Nouveau profil à examiner.' },
+            { id: 5, name: 'Christian Lukaku', vehicle: 'Toyota RAV4', phone: '+243994321098', date: '10/04/2026', status: 'Validé', note: 'Conducteur exemplaire, recommandé.' },
+        ];
+
+        const MOCK_VEHICLES = [
+            { id: 1, model: 'Toyota IST', plate: 'KN 4521 A', status: 'En location', driver: 'Marie Mutombo' },
+            { id: 2, model: 'Suzuki Swift', plate: 'KN 7832 B', status: 'Disponible', driver: '—' },
+            { id: 3, model: 'Toyota Vitz', plate: 'KN 1100 C', status: 'Maintenance', driver: '—' },
+            { id: 4, model: 'Hyundai i10', plate: 'KN 5560 D', status: 'Disponible', driver: '—' },
+            { id: 5, model: 'Toyota RAV4', plate: 'KN 3307 E', status: 'En location', driver: 'Christian Lukaku' },
+            { id: 6, model: 'Mitsubishi Pajero', plate: 'KN 9921 F', status: 'Disponible', driver: '—' },
+        ];
+
+        const CHART_DATA = [
+            { label: 'S1', val: 3 }, { label: 'S2', val: 7 }, { label: 'S3', val: 5 },
+            { label: 'S4', val: 9 }, { label: 'S5', val: 6 }, { label: 'S6', val: 12 }
+        ];
+
+        /**
+         * INITIALISATION DES DONNÉES
+         * Charge les données depuis le localStorage ou les constantes MOCK.
+         */
+        function loadData() {
+            applications = JSON.parse(localStorage.getItem('gmfleet_apps') || 'null') || MOCK_APPS;
+            vehicles = JSON.parse(localStorage.getItem('gmfleet_vehicles') || 'null') || MOCK_VEHICLES;
+            payments = JSON.parse(localStorage.getItem('gmfleet_payments') || '[]');
+
+            // Garantir l'intégrité des IDs pour les nouvelles entrées sans identifiant
+            applications.forEach((app, i) => {
+                if (!app.id) app.id = Date.now() + i + Math.floor(Math.random() * 1000);
+            });
+
+            saveAll();
+            refreshUI();
+        }
+
+        /**
+         * PERSISTANCE DES DONNÉES
+         * Sauvegarde l'état actuel des variables dans le stockage local du navigateur.
+         */
+        function saveAll() {
+            localStorage.setItem('gmfleet_apps', JSON.stringify(applications));
+            localStorage.setItem('gmfleet_vehicles', JSON.stringify(vehicles));
+            localStorage.setItem('gmfleet_payments', JSON.stringify(payments));
+        }
+
+        /**
+         * CONTRÔLE DE LA SIDEBAR (MOBILE)
+         * Alterne l'affichage du menu latéral sur les petits écrans.
+         */
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar) {
+                sidebar.classList.toggle('-translate-x-full');
+                sidebar.classList.toggle('shadow-2xl');
+            }
+        }
+
+        /**
+         * NAVIGATION INTERNE (SPA)
+         * Gère le basculement entre les sections sans rechargement de page.
+         * 
+         * @param {string} section - L'identifiant de la section à afficher.
+         * @param {HTMLElement} el - L'élément de menu cliqué (optionnel).
+         */
+        function navigate(section, el) {
+            if (event) event.preventDefault();
+
+            // Masquage de toutes les sections
+            document.querySelectorAll('.section-panel').forEach(s => s.classList.remove('active'));
+
+            // Affichage de la section cible
+            const target = document.getElementById('section-' + section);
+            if (target) target.classList.add('active');
+
+            // Mise à jour visuelle du menu latéral (Classes Tailwind du projet)
+            document.querySelectorAll('.nav-link').forEach(l => {
+                l.classList.remove('active', 'bg-white/10', 'text-white');
+                l.classList.add('text-white/70', 'hover:bg-white/5', 'hover:text-white');
+            });
+
+            if (el) {
+                el.classList.add('active', 'bg-white/10', 'text-white');
+                el.classList.remove('text-white/70', 'hover:bg-white/5');
+            }
+
+            // Mise à jour du titre dynamique dans le Header
+            const TITLES = {
+                dashboard: 'Tableau de bord',
+                candidatures: 'Gestion des dossiers',
+                flotte: 'Parc Automobile',
+                rapports: 'Rapports d\'activité',
+                parametres: 'Configuration'
+            };
+            document.getElementById('pageTitle').textContent = TITLES[section] || 'Administration';
+
+            // Fermeture de la sidebar sur mobile après sélection
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar) sidebar.classList.add('-translate-x-full');
+
+            // Rafraîchissement spécifique selon la section
+            if (section === 'candidatures') renderCandidatures();
+            if (section === 'flotte') renderFlotte();
+        }
+
+        /**
+         * CONTRÔ        /**
+         * MISE À JOUR GLOBALE DE L'INTERFACE
+         * Point d'entrée principal pour synchroniser le DOM avec l'état des données.
+         * Appelé après chaque modification majeure (ajout, suppression, changement de statut).
+         */
+        function refreshUI() {
+            updateKPIs();              // Calcul et affichage des statistiques
+            renderDashboardTable();    // Vue d'accueil (4 derniers dossiers)
+            renderBarChart();          // Graphique de tendance hebdomadaire
+            renderDonut();             // Répartition des statuts
+            renderCandidatures();      // Liste exhaustive (Section Dossiers)
+            renderFlotte();            // Inventaire visuel du parc
+            renderRapport();           // Préparation des données d'export
+            updateNavBadge();          // Pastille de notification menu
+
+            // Personnalisation du profil admin dans le Header
+            const adminLabel = document.getElementById('adminName');
+            if (adminLabel) adminLabel.textContent = localStorage.getItem('gmfleet_admin_name') || 'Administrateur';
+        }
+
+        /**
+         * GESTION DES INDICATEURS CLÉS (KPI)
+         * Calcule les métriques de performance et déclenche les animations de compteurs.
+         */
+        function updateKPIs() {
+            const total = applications.length;
+            const attente = applications.filter(a => a.status === 'En attente').length;
+            const valide = applications.filter(a => a.status === 'Validé').length;
+
+            // Déclenchement des compteurs animés
+            animateCount('kpiTotal', total);
+            animateCount('kpiAttente', attente);
+            animateCount('kpiValide', valide);
+            animateCount('kpiFlotte', vehicles.length);
+
+            // Mise à jour des compteurs statiques (Rapports)
+            const rptTotal = document.getElementById('rptTotal');
+            const rptTaux = document.getElementById('rptTaux');
+            const rptFlotte = document.getElementById('rptFlotte');
+
+            if (rptTotal) rptTotal.textContent = total;
+            if (rptFlotte) rptFlotte.textContent = vehicles.length;
+            if (rptTaux) rptTaux.textContent = total ? Math.round((valide / total) * 100) + '%' : '0%';
+
+            // Signal visuel sur l'icône de notification
+            const notifDot = document.getElementById('notifDot');
+            if (notifDot) {
+                attente > 0 ? notifDot.classList.remove('hidden') : notifDot.classList.add('hidden');
+            }
+        }
+
+        /**
+         * ANIMATION DE COMPTEUR NUMÉRIQUE
+         * Produit un effet de défilement fluide du chiffre de 0 à la valeur cible.
+         * 
+         * @param {string} id - L'ID de l'élément HTML cible.
+         * @param {number} target - La valeur finale à atteindre.
+         */
+        function animateCount(id, target) {
+            const el = document.getElementById(id);
+            if (!el) return;
+
+            let start = 0;
+            const duration = 800; // Durée totale en ms
+            const stepTime = 40;
+            const steps = duration / stepTime;
+            const increment = target / steps;
+
+            const timer = setInterval(() => {
+                start += increment;
+                if (start >= target) {
+                    el.textContent = target;
+                    clearInterval(timer);
+                } else {
+                    el.textContent = Math.floor(start);
+                }
+            }, stepTime);
+        }
+
+        /**
+         * GESTION DES BADGES DE NAVIGATION
+         * Rafraîchit le compteur de dossiers en attente dans le menu latéral.
+         */
+        function updateNavBadge() {
+            const attente = applications.filter(a => a.status === 'En attente').length;
+            const badge = document.getElementById('navBadge');
+            if (!badge) return;
+
+            if (attente > 0) {
+                badge.textContent = attente;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        /**
+         * RENDU DU GRAPHIQUE À BARRES
+         * Génère dynamiquement les colonnes de tendance basées sur CHART_DATA.
+         */
+        function renderBarChart() {
+            const chart = document.getElementById('barChart');
+            const labels = document.getElementById('barLabels');
+            if (!chart || !labels) return;
+
+            const max = Math.max(...CHART_DATA.map(d => d.val));
+            chart.innerHTML = '';
+            labels.innerHTML = '';
+
+            CHART_DATA.forEach((d, i) => {
+                const pct = (d.val / max) * 100;
+                const isCurrent = i === CHART_DATA.length - 1;
+
+                chart.innerHTML += `
+                    <div class="flex-1 flex flex-col items-center justify-end group">
+                        <div class="w-full max-w-[32px] rounded-t-lg transition-all duration-500 ${isCurrent ? 'bg-blue-600 shadow-lg shadow-blue-500/20' : 'bg-gray-200 dark:bg-slate-700'}" style="height:${pct}%"></div>
+                    </div>`;
+                labels.innerHTML += `<span class="flex-1 text-center text-[10px] font-bold text-gray-400 dark:text-slate-500 uppercase">${d.label}</span>`;
+            });
+        }
+
+        /**
+         * ANALYSE DES STATUTS (VUE ACCUEIL)
+         * Affiche des barres de progression pour chaque catégorie de dossiers.
+         */
+        function renderDonut() {
+            const container = document.getElementById('chartDonut');
+            if (!container) return;
+
+            const total = applications.length || 1;
+            const stats = [
+                { label: 'En attente', count: applications.filter(a => a.status === 'En attente').length, color: 'bg-amber-400' },
+                { label: 'Approuvés', count: applications.filter(a => a.status === 'Validé').length, color: 'bg-emerald-500' },
+                { label: 'Refusés', count: applications.filter(a => a.status === 'Refusé').length, color: 'bg-red-500' }
+            ];
+
+            container.innerHTML = stats.map(s => `
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-[10px] uppercase font-black tracking-widest text-gray-400 dark:text-slate-500">
+                        <span>${s.label}</span>
+                        <span class="text-gray-900 dark:text-white font-black">${s.count}</span>
+                    </div>
+                    <div class="h-1.5 w-full bg-gray-100 dark:bg-slate-700/50 rounded-full overflow-hidden">
+                        <div class="h-full ${s.color} transition-all duration-1000" style="width:${(s.count / total) * 100}%"></div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /**
+         * TABLEAU RÉSUMÉ DU DASHBOARD
+         * Affiche les dossiers les plus récents sur la page principale.
+         */
+        function renderDashboardTable() {
+            const body = document.getElementById('dashboardTable');
+            if (!body) return;
+
+            const recent = [...applications].slice(-4).reverse();
+            body.innerHTML = recent.map(app => `
+                <tr class="border-b border-gray-50 dark:border-slate-800/50 hover:bg-gray-50/50 dark:hover:bg-slate-800/30 transition-colors">
+                    <td class="px-6 py-4 text-xs font-black text-gray-900 dark:text-white">${app.name}</td>
+                    <td class="px-6 py-4 text-[10px] font-bold text-gray-400 uppercase tracking-widest">${app.vehicle}</td>
+                    <td class="px-6 py-4">
+                        <span class="inline-block text-[9px] font-black uppercase tracking-tighter ${getBadgeStyle(app.status)}">${app.status}</span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        /**
+         * UTILITAIRE : COLORATION DES STATUTS
+         * Retourne les classes CSS Tailwind correspondant à chaque état.
+         * 
+         * @param {string} status - Le libellé du statut.
+         * @returns {string} Classes CSS (bg/text).
+         */
+        function getBadgeStyle(status) {
+            switch (status) {
+                case 'Validé': return 'bg-emerald-100 text-emerald-800 dark:bg-emerald-500 dark:text-white font-bold px-3 py-1 rounded-full shadow-sm';
+                case 'Refusé': return 'bg-red-100 text-red-800 dark:bg-red-500 dark:text-white font-bold px-3 py-1 rounded-full shadow-sm';
+                case 'En attente': return 'bg-amber-100 text-amber-800 dark:bg-amber-500 dark:text-white font-bold px-3 py-1 rounded-full shadow-sm';
+                default: return 'bg-gray-100 text-gray-800 dark:bg-gray-500 dark:text-white font-bold px-3 py-1 rounded-full shadow-sm';
+            }
+        }
+
+        /**
+         * TABLEAU GLOBAL DES DOSSIERS
+         * Génère la liste complète des candidatures avec filtres de recherche.
+         */
+        function renderCandidatures() {
+            const body = document.getElementById('candidaturesBody');
+            const emptyState = document.getElementById('emptyState');
+            if (!body) return;
+
+            const search = (document.getElementById('searchInput')?.value || '').toLowerCase();
+            const filterStatut = document.getElementById('filterStatus')?.value || '';
+
+            // Filtrage dynamique
+            let filtered = applications.filter(app => {
+                const matchSearch = app.name.toLowerCase().includes(search) || app.phone.includes(search);
+                const matchStatut = filterStatut === '' || app.status === filterStatut;
+                return matchSearch && matchStatut;
+            });
+
+            // Gestion de l'affichage si vide
+            if (filtered.length === 0) {
+                body.innerHTML = '';
+                if (emptyState) emptyState.classList.remove('hidden');
+                return;
+            }
+
+            if (emptyState) emptyState.classList.add('hidden');
+
+            body.innerHTML = filtered.map(app => `
+                <tr class="group border-b border-gray-50 dark:border-slate-800/50 hover:bg-gray-50 dark:hover:bg-slate-800/20 transition-all">
+                    <td class="px-6 py-5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-500/10 text-blue-600 flex items-center justify-center font-black text-sm">
+                                ${app.name.charAt(0)}
+                            </div>
+                            <p class="text-sm font-black text-gray-900 dark:text-white leading-tight">${app.name}</p>
+                        </div>
+                    </td>
+                    <td class="px-6 py-5">
+                        <span class="text-[10px] font-black text-gray-500 dark:text-slate-400 uppercase bg-gray-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg border border-gray-200/50 dark:border-slate-700/50">${app.vehicle}</span>
+                    </td>
+                    <td class="px-6 py-5">
+                        <p class="text-[10px] font-bold text-gray-400 dark:text-slate-500 mt-0.5 uppercase tracking-wider">${app.phone}</p>
+                    </td>
+                    <td class="px-6 py-5">
+                        <p class="text-xs font-bold text-gray-400 dark:text-slate-500">${app.date}</p>
+                    </td>
+                    <td class="px-6 py-5">
+                        <span class="text-[9px] font-black uppercase ${getBadgeStyle(app.status)}">${app.status}</span>
+                    </td>
+                    <td class="px-6 py-5 text-right">
+                        <div class="flex justify-end gap-2 transition-opacity">
+                            <button onclick="openDetail(${app.id})" class="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-500/10 text-blue-600 hover:bg-blue-600 hover:text-white transition-all flex items-center justify-center">
+                                <i class="fas fa-eye text-xs"></i>
+                            </button>
+                            <button onclick="changeStatus(${app.id}, 'Validé')" class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 hover:bg-emerald-600 hover:text-white transition-all flex items-center justify-center">
+                                <i class="fas fa-check text-xs"></i>
+                            </button>
+                            <button onclick="changeStatus(${app.id}, 'Refusé')" class="w-9 h-9 rounded-xl bg-red-50 dark:bg-red-500/10 text-red-600 hover:bg-red-600 hover:text-white transition-all flex items-center justify-center">
+                                <i class="fas fa-times text-xs"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        // Fonction déclenchée lors de la saisie dans la barre de recherche
+        function filterTable() { renderCandidatures(); }
+
+        /**
+         * GESTION DE LA FLOTTE (PARC AUTOMOBILE)
+         * Affiche les véhicules sous forme de cartes d'état en temps réel.
+         */
+        function renderFlotte() {
+            const grid = document.getElementById('vehicleGrid');
+            if (!grid) return;
+
+            // Statistiques de disponibilité
+            const stats = {
+                dispo: vehicles.filter(v => v.status === 'Disponible').length,
+                loc: vehicles.filter(v => v.status === 'En location').length,
+                maint: vehicles.filter(v => v.status === 'Maintenance').length
+            };
+
+            document.getElementById('flotteDisponible').textContent = stats.dispo;
+            document.getElementById('flotteEnLocation').textContent = stats.loc;
+            document.getElementById('flotteMaintenance').textContent = stats.maint;
+
+            grid.innerHTML = vehicles.map(v => `
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-all group">
+                    <div class="flex justify-between items-start mb-6">
+                        <div class="w-12 h-12 rounded-2xl bg-gray-50 dark:bg-slate-900/50 flex items-center justify-center text-gray-400 group-hover:text-blue-600 transition-colors">
+                            <i class="fas fa-car text-xl"></i>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <div class="w-2 h-2 rounded-full animate-pulse ${v.status === 'Disponible' ? 'bg-emerald-500' : v.status === 'Maintenance' ? 'bg-red-500' : 'bg-amber-500'}"></div>
+                            <span class="text-[9px] font-black uppercase tracking-tighter px-2 py-1 rounded bg-gray-50 dark:bg-slate-900 dark:text-slate-400 border border-gray-100 dark:border-slate-700">${v.status}</span>
+                        </div>
+                    </div>
+                    
+                    <h4 class="text-sm font-black text-gray-900 dark:text-white uppercase tracking-wider">${v.model}</h4>
+                    <p class="text-[10px] font-bold text-gray-400 dark:text-slate-500 mt-1 uppercase tracking-widest">${v.plate}</p>
+                    
+                    <div class="mt-6 pt-6 border-t border-gray-50 dark:border-slate-700/50 flex items-center justify-between gap-4">
+                        <select onchange="changeVehicleStatus(${v.id}, this.value)" class="flex-1 bg-gray-50 dark:bg-slate-900 border border-gray-100 dark:border-slate-700 rounded-lg px-3 py-2 text-[10px] font-black uppercase outline-none focus:ring-2 focus:ring-blue-500 dark:text-white">
+                            <option value="Disponible" ${v.status === 'Disponible' ? 'selected' : ''}>Disponible</option>
+                            <option value="En location" ${v.status === 'En location' ? 'selected' : ''}>En location</option>
+                            <option value="Maintenance" ${v.status === 'Maintenance' ? 'selected' : ''}>Maintenance</option>
+                        </select>
+                        <button onclick="deleteVehicle(${v.id})" class="w-9 h-9 rounded-lg bg-red-50 dark:bg-red-500/10 text-red-500 hover:bg-red-500 hover:text-white transition-all flex items-center justify-center">
+                            <i class="fas fa-trash-alt text-xs"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        /**
+         * REGISTRE COMPLET (RAPPORTS)
+         * Prépare le tableau pour l'impression et l'exportation Excel.
+         */
+        function renderRapport() {
+            const body = document.getElementById('reportTable');
+            if (!body) return;
+
+            body.innerHTML = applications.map((app, i) => `
+                <tr class="border-b border-gray-50 dark:border-slate-800/50">
+                    <td class="px-6 py-4 text-[10px] font-bold text-gray-400">${i + 1}</td>
+                    <td class="px-6 py-4 text-xs font-black text-gray-900 dark:text-white">${app.name}</td>
+                    <td class="px-6 py-4 text-[10px] font-bold text-gray-500 uppercase">${app.vehicle}</td>
+                    <td class="px-6 py-4 text-[10px] font-bold text-gray-500">${app.phone}</td>
+                    <td class="px-6 py-4 text-[10px] font-bold text-gray-400">${app.date}</td>
+                    <td class="px-6 py-4">
+                        <span class="text-[8px] font-black uppercase ${getBadgeStyle(app.status)}">${app.status}</span>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+
+        function openDetail(id) {
+            const app = applications.find(a => a.id === id);
+            if (!app) return;
+
+            const content = document.getElementById('detailContent');
+            content.innerHTML = `
+                <div class="space-y-8">
+                    <div class="flex items-center gap-5">
+                        <div class="w-16 h-16 rounded-2xl bg-blue-600 flex items-center justify-center text-white text-2xl font-black">
+                            ${app.name.charAt(0)}
+                        </div>
+                        <div>
+                            <h4 class="text-xl font-black text-gray-900 dark:text-white leading-tight">${app.name}</h4>
+                            <span class="px-3 py-1 text-[9px] font-black uppercase rounded-full ${getBadgeStyle(app.status)} mt-2 inline-block">${app.status}</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="p-4 bg-gray-50 dark:bg-slate-900/50 rounded-xl border border-gray-100 dark:border-slate-700">
+                            <p class="text-[9px] font-black text-gray-400 dark:text-slate-500 uppercase tracking-widest mb-1">Véhicule souhaité</p>
+                            <p class="text-xs font-black text-gray-900 dark:text-white">${app.vehicle}</p>
+                        </div>
+                        <div class="p-4 bg-gray-50 dark:bg-slate-900/50 rounded-xl border border-gray-100 dark:border-slate-700">
+                            <p class="text-[9px] font-black text-gray-400 dark:text-slate-500 uppercase tracking-widest mb-1">Téléphone</p>
+                            <p class="text-xs font-black text-gray-900 dark:text-white">${app.phone}</p>
+                        </div>
+                        <div class="p-4 bg-gray-50 dark:bg-slate-900/50 rounded-xl border border-gray-100 dark:border-slate-700">
+                            <p class="text-[9px] font-black text-gray-400 dark:text-slate-500 uppercase tracking-widest mb-1">Date d'enregistrement</p>
+                            <p class="text-xs font-black text-gray-900 dark:text-white">${app.date}</p>
+                        </div>
+                        <div class="p-4 bg-gray-50 dark:bg-slate-900/50 rounded-xl border border-gray-100 dark:border-slate-700">
+                            <p class="text-[9px] font-black text-gray-400 dark:text-slate-500 uppercase tracking-widest mb-1">Référence Dossier</p>
+                            <p class="text-xs font-black text-gray-900 dark:text-white opacity-50">#GMF-${String(app.id).slice(-4)}</p>
+                        </div>
+                    </div>
+
+                    ${app.note ? `
+                    <div class="p-6 bg-blue-50 dark:bg-blue-500/5 rounded-2xl border border-blue-100 dark:border-blue-500/20">
+                        <p class="text-[10px] font-black text-blue-600 dark:text-blue-400 uppercase tracking-widest mb-2">Notes de l'agent</p>
+                        <p class="text-sm text-blue-900/70 dark:text-blue-200/50 italic leading-relaxed">"${app.note}"</p>
+                    </div>` : ''}
+                </div>
+            `;
+
+            // Assignation des événements aux boutons de décision
+            const btnValide = document.getElementById('modalValide');
+            const btnRefuse = document.getElementById('modalRefuse');
+
+            btnValide.onclick = () => { changeStatus(id, 'Validé'); closeModal('detailModal'); };
+            btnRefuse.onclick = () => { changeStatus(id, 'Refusé'); closeModal('detailModal'); };
+
+            openModal('detailModal');
+        }
+
+        /**
+         * MISE À JOUR DE STATUT (DOSSIER)
+         * @param {number} id - L'ID du dossier.
+         * @param {string} newStatus - Le nouvel état (Validé, Refusé...).
+         */
+        function changeStatus(id, newStatus) {
+            const index = applications.findIndex(a => a.id === id);
+            if (index === -1) return;
+
+            applications[index].status = newStatus;
+            saveAll();
+            refreshUI();
+            showToast(newStatus === 'Validé' ? 'success' : 'error', `Le dossier de ${applications[index].name} est désormais ${newStatus}.`);
+        }
+
+        /**
+         * MISE À JOUR DE STATUT (VÉHICULE)
+         * @param {number} id - L'ID du véhicule.
+         * @param {string} status - Nouvel état (Disponible, Maintenance...).
+         */
+        function changeVehicleStatus(id, status) {
+            const index = vehicles.findIndex(v => v.id === id);
+            if (index === -1) return;
+
+            vehicles[index].status = status;
+            saveAll();
+            refreshUI();
+            showToast('info', `Le statut du véhicule ${vehicles[index].model} a été mis à jour.`);
+        }
+
+        /**
+         * SUPPRESSION D'UN VÉHICULE
+         * Retire un véhicule de la base après confirmation de l'utilisateur.
+         */
+        function deleteVehicle(id) {
+            if (!confirm("Attention : Cette action est irréversible. Voulez-vous supprimer ce véhicule ?")) return;
+
+            vehicles = vehicles.filter(v => v.id !== id);
+            saveAll();
+            refreshUI();
+            showToast('error', "Véhicule retiré de la flotte.");
+        }
+
+
+
+        /**
+         * AJOUT MANUEL D'UNE CANDIDATURE
+         * Récupère les données du formulaire et met à jour l'état global.
+         */
+        function addCandidate() {
+            const nameEl = document.getElementById('addName');
+            const vehicleEl = document.getElementById('addVehicle');
+            const phoneEl = document.getElementById('addPhone');
+            const noteEl = document.getElementById('addNote');
+
+            if (!nameEl.value || !vehicleEl.value || !phoneEl.value) {
+                showToast('error', "Veuillez renseigner les champs obligatoires.");
+                return;
+            }
+
+            const newApp = {
+                id: Date.now(),
+                name: nameEl.value.trim(),
+                vehicle: vehicleEl.value,
+                phone: phoneEl.value.trim(),
+                date: new Date().toLocaleDateString('fr-FR'),
+                status: 'En attente',
+                note: noteEl.value.trim()
+            };
+
+            applications.unshift(newApp);
+            saveAll();
+            refreshUI();
+            closeModal('addModal');
+
+            // Réinitialisation
+            nameEl.value = '';
+            phoneEl.value = '';
+            noteEl.value = '';
+            showToast('success', `Dossier de ${newApp.name} enregistré.`);
+        }
+
+        /**
+         * ENREGISTREMENT D'UN VÉHICULE
+         * Intègre un nouveau véhicule à la flotte GMFLEET.
+         */
+        function addVehicle() {
+            const modelEl = document.getElementById('vehModel');
+            const plateEl = document.getElementById('vehPlate');
+            const statusEl = document.getElementById('vehStatus');
+
+            if (!modelEl.value || !plateEl.value) {
+                showToast('error', "Modèle et plaque d'immatriculation requis.");
+                return;
+            }
+
+            const newVehicle = {
+                id: Date.now(),
+                model: modelEl.value.trim(),
+                plate: plateEl.value.trim().toUpperCase(),
+                status: statusEl.value,
+                driver: '—'
+            };
+
+            vehicles.unshift(newVehicle);
+            saveAll();
+            refreshUI();
+            closeModal('addVehicleModal');
+
+            // Réinitialisation
+            modelEl.value = '';
+            plateEl.value = '';
+            showToast('success', `Véhicule ${newVehicle.plate} ajouté à la flotte.`);
+        }
+
+        /**
+         * EXPORTATION DES DONNÉES (EXCEL)
+         * Génère un fichier .xlsx professionnel à l'aide de la bibliothèque SheetJS.
+         */
+        function exportExcel() {
+            if (typeof XLSX === 'undefined') {
+                showToast('error', "Librairie d'exportation non chargée.");
+                return;
+            }
+
+            const data = [
+                ['ID', 'NOM COMPLET', 'VÉHICULE SOUHAITÉ', 'TÉLÉPHONE', 'DATE DÉPÔT', 'STATUT'],
+                ...applications.map((a, i) => [i + 1, a.name, a.vehicle, a.phone, a.date, a.status])
+            ];
+
+            const worksheet = XLSX.utils.aoa_to_sheet(data);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Candidatures");
+
+            // Formatage des colonnes
+            worksheet['!cols'] = [{ wch: 5 }, { wch: 30 }, { wch: 20 }, { wch: 15 }, { wch: 15 }, { wch: 15 }];
+
+            XLSX.writeFile(workbook, `GMFLEET_Report_${new Date().toISOString().split('T')[0]}.xlsx`);
+            showToast('info', "Génération du rapport Excel terminée.");
+        }
+
+        /**
+         * CONFIGURATION DU PROFIL
+         * Persistance des informations de l'administrateur.
+         */
+        function saveSettings() {
+            const name = document.getElementById('settingName').value.trim();
+            if (name) {
+                localStorage.setItem('gmfleet_admin_name', name);
+                const adminLabel = document.getElementById('adminName');
+                if (adminLabel) adminLabel.textContent = name;
+            }
+
+            const msg = document.getElementById('settingMsg');
+            if (msg) {
+                msg.classList.remove('hidden');
+                setTimeout(() => msg.classList.add('hidden'), 4000);
+            }
+            showToast('success', "Paramètres mis à jour.");
+        }
+
+        /**
+         * NAVIGATION : DÉCONNEXION
+         * Détruit la session et redirige vers le portail d'accès.
+         */
+        function logout() {
+            localStorage.removeItem('gmfleet_admin_logged');
+            window.location.href = 'login.html';
+        }
+
+        /**
+         * GESTION DES FENÊTRES MODALES
+         */
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) modal.classList.add('hidden');
+        }
+
+        /**
+         * SYSTÈME DE NOTIFICATIONS (TOAST)
+         * @param {string} type - 'success', 'error' ou 'info'.
+         * @param {string} msg - Le message à afficher.
+         */
+        function showToast(type, msg) {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toastIcon');
+            const msgEl = document.getElementById('toastMsg');
+            if (!toast) return;
+
+            const config = {
+                success: { bg: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400', icon: 'fa-check-circle' },
+                error: { bg: 'bg-red-500/10 text-red-600 dark:text-red-400', icon: 'fa-exclamation-triangle' },
+                info: { bg: 'bg-blue-500/10 text-blue-600 dark:text-blue-400', icon: 'fa-info-circle' }
+            };
+
+            const c = config[type] || config.info;
+            icon.className = `w-10 h-10 rounded-xl flex items-center justify-center text-sm shrink-0 ${c.bg}`;
+            icon.innerHTML = `<i class="fas ${c.icon}"></i>`;
+            msgEl.textContent = msg;
+
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 4000);
+        }
+
+        /**
+         * GESTION DU THÈME (DARK MODE)
+         */
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle('dark');
+            localStorage.setItem('gmfleet_theme', isDark ? 'dark' : 'light');
+        }
+
+        /**
+         * INITIALISATION AU CHARGEMENT
+         */
+        function init() {
+            // Thème
+            if (localStorage.getItem('gmfleet_theme') === 'dark') {
+                document.documentElement.classList.add('dark');
+            }
+
+            // Date
+            const dateLabel = document.getElementById('pageDate');
+            if (dateLabel) {
+                const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+                dateLabel.textContent = new Date().toLocaleDateString('fr-FR', options);
+            }
+
+            loadData();
+
+            // Événement de fermeture au clic extérieur (Modales)
+            window.addEventListener('click', (e) => {
+                if (e.target.classList.contains('fixed') && e.target.id.includes('Modal')) {
+                    closeModal(e.target.id);
+                }
+            });
+        }
+
+        /**
+         * RACCOURCIS D'OUVERTURE DES MODALES (COMPATIBILITÉ UI)
+         */
+        function openAddModal() { openModal('addModal'); }
+        function openAddVehicleModal() { openModal('addVehicleModal'); }
+
+        // Démarrage de l'application
+        init();
+    </script>
+</body>
+
+</html>
